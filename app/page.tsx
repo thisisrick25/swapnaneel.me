@@ -23,7 +23,7 @@ export default function Home() {
       </Suspense>
 
       <EducationSection />
-      <PublicationSection />
+      {/* <PublicationSection /> */}
 
       <Suspense fallback={<WritingSkeleton />}>
         <WritingSection />
