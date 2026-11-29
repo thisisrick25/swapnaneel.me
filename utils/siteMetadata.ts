@@ -22,4 +22,8 @@ export const siteMetadata = {
   dribbble: '',
   locale: 'en-US',
   resume: '/resume.pdf', // Add your resume file in public folder or use external link
+  // Knowledge Panel / Schema.org fields
+  wikidataId: 'Q142331643', // Add your Wikidata Q-ID (e.g., Q123456)
+  googleScholar: 'https://scholar.google.com/citations?user=aNPVkNwAAAAJ', // Add Google Scholar profile URL
+  orcid: 'https://orcid.org/0009-0006-5424-1741', // Add ORCID ID (e.g., 0000-0000-0000-0000)
 }

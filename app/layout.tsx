@@ -10,6 +10,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { siteMetadata } from '@/utils/siteMetadata'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { dm_sans, space_grotesk, fira_code, jetbrains_mono, inter_blog } from '@/fonts'
+import PersonSchema from '@/components/schema'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
@@ -58,6 +59,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${dm_sans.variable} ${space_grotesk.variable} ${fira_code.variable} ${jetbrains_mono.variable} ${inter_blog.variable}`}>
+      <head>
+        <PersonSchema />
+      </head>
       {/* <!-- Google tag (gtag.js) --> */}
       <Script async src="https://www.googletagmanager.com/gtag/js?id=G-HVS1V1YG5Z"></Script>
       <Script id="google-analytics" strategy="afterInteractive">

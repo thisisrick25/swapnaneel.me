@@ -13,6 +13,7 @@ import { space_grotesk, dm_sans, fira_code } from '@/fonts'
 import { cache } from 'react';
 import { getViewsCountBySlug } from '@/db/queries';
 import { LuClock } from 'react-icons/lu';
+import ArticleSchema from '@/components/articleSchema';
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -52,7 +53,16 @@ export default async function Page({ params }: PageProps) {
   const readingTime = getReadingTime(blog.rawContent)
 
   return (
-    <article className="py-16 sm:py-24 px-4">
+    <>
+      <ArticleSchema
+        title={blog.data.title}
+        description={blog.data.description}
+        slug={slug}
+        publishedAt={blog.data.publishedAt}
+        updatedAt={blog.data.updatedAt}
+        tags={blog.data.tags}
+      />
+      <article className="py-16 sm:py-24 px-4">
       {/* Back links */}
       <div className="flex flex-col gap-1 mb-8">
         <BackLink href="/posts" text="Back to posts" className="" />
@@ -121,5 +131,6 @@ export default async function Page({ params }: PageProps) {
         <BackLink href="/posts" text="Back to all posts" className="" />
       </footer>
     </article>
+    </>
   )
 }
