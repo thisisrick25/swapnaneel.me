@@ -1,10 +1,10 @@
 "use client"
 
 import { Project } from '@/utils/getProjects'
-import { LuArrowUpRight } from "react-icons/lu"
+import { LuArrowUpRight, LuGithub, LuExternalLink } from "react-icons/lu"
 import { fira_code } from '@/fonts'
 
-export default function ProjectItem({ title, description, link, tags }: Project) {
+export default function ProjectItem({ title, description, link, liveUrl, tags }: Project) {
   const slug = title.toLowerCase().replace(/\s+/g, '-')
 
   return (
@@ -34,6 +34,29 @@ export default function ProjectItem({ title, description, link, tags }: Project)
           {tags.join(' · ')}
         </div>
       )}
+
+      <div className="flex items-center gap-3 mt-3 pt-3 border-t border-gray-100 dark:border-zinc-800">
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
+        >
+          <LuGithub className="w-3.5 h-3.5" />
+          View Code
+        </a>
+        {liveUrl && (
+          <a
+            href={liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
+          >
+            <LuExternalLink className="w-3.5 h-3.5" />
+            Live
+          </a>
+        )}
+      </div>
     </a>
   )
 }

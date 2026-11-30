@@ -4,11 +4,12 @@ export type Project = {
   title: string
   description: string
   link: string
+  liveUrl?: string
   tags: string[]
   featured: boolean
 }
 
-async function fetchFromGitHub(link: string): Promise<Project | null> {
+async function fetchFromGitHub(link: string, liveUrl?: string): Promise<Project | null> {
   const match = link.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)\/?$/)
   if (!match) return null
 
@@ -27,6 +28,7 @@ async function fetchFromGitHub(link: string): Promise<Project | null> {
       title: data.name || owner + '/' + repo,
       description: data.description || '',
       link,
+      liveUrl,
       tags: topics,
       featured: false,
     }
@@ -41,7 +43,7 @@ export async function getProjects(): Promise<Project[]> {
 
     const fetched = await Promise.all(
       staticProjects.map(async (p) => {
-        const github = await fetchFromGitHub(p.link)
+        const github = await fetchFromGitHub(p.link, p.liveUrl)
         return github ? { ...github, featured: p.featured } : p
       })
     )
