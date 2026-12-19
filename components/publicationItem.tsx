@@ -41,7 +41,7 @@ export default function PublicationItem({ title, authors, venue, meta }: Publica
         ))}
       </p>
 
-      <p className="text-sm text-gray-500 dark:text-gray-400 italic mb-2 line-clamp-1">
+      <p className="text-sm text-gray-500 dark:text-gray-400 italic mb-2 line-clamp-2">
         {venue}
       </p>
 
