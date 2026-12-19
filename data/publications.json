@@ -1,5 +1,19 @@
 [
   {
+    "title": "Early Student-Dropout Prediction on OULAD: A Leakage-Controlled Benchmark of Ensembles, Calibration, and Explainability",
+    "authors": [
+      {
+        "name": "Swapnaneel Patra",
+        "isMe": true
+      }
+    ],
+    "venue": "IEEE Engineering, Technology & Innovation Conference (ETIC-2026), Pacific States University, Los Angeles, USA",
+    "meta": [
+      { "kind": "year", "label": "2026" },
+      { "kind": "type", "label": "conference" }
+    ]
+  },
+  {
     "title": "A Novel Ensembled Approach for Divorce Prediction for Independent Employed Women",
     "authors": [
       {
