@@ -16,7 +16,7 @@ function getPublicationTypeColor(label: string) {
     case 'conference':
       return 'text-blue-700 dark:text-blue-300'
     case 'journal':
-      return 'text-teal-700 dark:text-teal-300'
+      return 'text-green-700 dark:text-green-300'
     case 'preprint':
       return 'text-amber-800 dark:text-amber-300'
     default:
