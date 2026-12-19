@@ -11,6 +11,19 @@ interface PublicationItemProps {
   meta: PublicationMetaItem[]
 }
 
+function getPublicationTypeColor(label: string) {
+  switch (label.toLowerCase()) {
+    case 'conference':
+      return 'text-blue-700 dark:text-blue-300'
+    case 'journal':
+      return 'text-teal-700 dark:text-teal-300'
+    case 'preprint':
+      return 'text-amber-800 dark:text-amber-300'
+    default:
+      return 'text-gray-700 dark:text-gray-200'
+  }
+}
+
 export default function PublicationItem({ title, authors, venue, meta }: PublicationItemProps) {
 
   return (
@@ -47,7 +60,7 @@ export default function PublicationItem({ title, authors, venue, meta }: Publica
               </Link>
             ) : (
               <span className={item.kind === 'type'
-                ? 'text-teal-700 dark:text-teal-300 capitalize'
+                ? `${getPublicationTypeColor(item.label)} capitalize`
                 : 'text-gray-700 dark:text-gray-200'}>
                 {item.label}
               </span>
