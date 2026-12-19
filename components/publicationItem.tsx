@@ -46,7 +46,9 @@ export default function PublicationItem({ title, authors, venue, meta }: Publica
                 {item.label}
               </Link>
             ) : (
-              <span className={`text-gray-700 dark:text-gray-200 ${item.kind === 'type' ? 'capitalize' : ''}`}>
+              <span className={item.kind === 'type'
+                ? 'text-teal-700 dark:text-teal-300 capitalize'
+                : 'text-gray-700 dark:text-gray-200'}>
                 {item.label}
               </span>
             )}
