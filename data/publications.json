@@ -1,5 +1,19 @@
 [
   {
+    "title": "Early Student-Dropout Prediction on OULAD: A Leakage-Controlled Benchmark of Ensembles, Calibration, and Explainability",
+    "authors": [
+      {
+        "name": "Swapnaneel Patra",
+        "isMe": true
+      }
+    ],
+    "venue": "Engineering, Technology & Innovation Conference (ETIC-2026), Pacific States University, Los Angeles, USA",
+    "meta": [
+      { "kind": "year", "label": "2026" },
+      { "kind": "type", "label": "conference" }
+    ]
+  },
+  {
     "title": "A Novel Ensembled Approach for Divorce Prediction for Independent Employed Women",
     "authors": [
       {
@@ -7,11 +21,10 @@
         "isMe": true
       }
     ],
-    "venue": "2nd International Conference on Intelligent Computing and Emerging Communication Technologies (ICEC 2026)",
+    "venue": "2nd International Conference on Intelligent Computing and Emerging Communication Technologies (ICEC-2026), SRM University-AP, India",
     "meta": [
       { "kind": "year", "label": "2026" },
-      { "kind": "type", "label": "conference" },
-      { "kind": "link", "label": "Link", "url": "#" }
+      { "kind": "type", "label": "conference" }
     ]
   },
   {
@@ -22,11 +35,10 @@
         "isMe": true
       }
     ],
-    "venue": "2nd International Conference on Intelligent Computing and Emerging Communication Technologies (ICEC 2026)",
+    "venue": "2nd International Conference on Intelligent Computing and Emerging Communication Technologies (ICEC-2026), SRM University-AP, India",
     "meta": [
       { "kind": "year", "label": "2026" },
-      { "kind": "type", "label": "conference" },
-      { "kind": "link", "label": "Link", "url": "#" }
+      { "kind": "type", "label": "conference" }
     ]
   }
 ]
