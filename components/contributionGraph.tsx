@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { GIT_USERNAME } from '@/lib/constants';
 import { space_grotesk } from '@/fonts';
@@ -131,6 +131,7 @@ export default function ContributionGraph({ github, gitlab }: Props) {
           <div className="contribution-calendar-wrapper">
             <div
               className={`contribution-calendar ${source}`}
+              style={{ '--contribution-week-count': String(data.weeks.length) } as CSSProperties}
               aria-hidden="true"
             >
               {/* Month labels row */}
