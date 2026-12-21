@@ -2,10 +2,10 @@ import projectsData from '@/data/projects.json'
 
 export type Project = {
   title: string
-  description: string
+  description?: string
   link: string
   liveUrl?: string
-  tags: string[]
+  tags?: string[]
   featured: boolean
 }
 
@@ -16,10 +16,8 @@ function normalizeStaticProject(project: StaticProject): Project {
 
   return {
     title: project.title?.trim() || repositoryName || project.link || 'Untitled project',
-    description: project.description ?? '',
     link: project.link,
     liveUrl: project.liveUrl,
-    tags: project.tags ?? [],
     featured: project.featured,
   }
 }
@@ -33,15 +31,24 @@ async function fetchFromGitHub(link: string, liveUrl?: string): Promise<Project 
   try {
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
       headers: { Accept: 'application/vnd.github+json' },
+      next: { revalidate: 2592000 },
     })
     if (!res.ok) return null
 
     const data = await res.json()
-    const topics: string[] = data.topics || []
+    const description =
+      typeof data.description === 'string' && data.description.trim()
+        ? data.description
+        : undefined
+    const topics = Array.isArray(data.topics) &&
+      data.topics.length > 0 &&
+      data.topics.every((topic: unknown) => typeof topic === 'string')
+        ? data.topics as string[]
+        : undefined
 
     return {
       title: data.name || owner + '/' + repo,
-      description: data.description || '',
+      description,
       link,
       liveUrl,
       tags: topics,
