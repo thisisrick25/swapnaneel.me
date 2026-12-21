@@ -3,6 +3,7 @@ import { GIT_USERNAME } from '@/lib/constants';
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITLAB_TOKEN = process.env.GITLAB_TOKEN;
+const CALENDAR_WEEK_COUNT = 53;
 
 // Types for normalized calendar data
 export type ContributionDay = {
@@ -129,14 +130,16 @@ async function fetchGitLabCalendar(): Promise<CalendarData | null> {
 
     const totalContributions = Object.values(data).reduce((sum, count) => sum + count, 0);
 
-    const startDate = new Date(dates[0] + 'T00:00:00');
-    // Use today as end date - use local midnight
+    // Anchor a 53-week window to this week so the graph width stays consistent.
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     const todayDate = new Date(todayStr + 'T00:00:00');
 
-    const firstSunday = new Date(startDate);
-    firstSunday.setDate(startDate.getDate() - startDate.getDay());
+    const currentSunday = new Date(todayDate);
+    currentSunday.setDate(currentSunday.getDate() - currentSunday.getDay());
+
+    const firstSunday = new Date(currentSunday);
+    firstSunday.setDate(firstSunday.getDate() - (CALENDAR_WEEK_COUNT - 1) * 7);
 
     const weeks: ContributionWeek[] = [];
     let currentDate = new Date(firstSunday);
