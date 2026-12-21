@@ -340,34 +340,42 @@ input[type="email"] {
    ======================================== */
 
 .contribution-calendar-wrapper {
-  @apply overflow-x-auto overflow-y-visible;
-  scrollbar-width: thin;
+  @apply w-full;
 }
 
 .contribution-calendar {
-  @apply inline-flex flex-col gap-1 min-w-max;
+  --contribution-gap: clamp(1px, 0.25vw, 3px);
+  @apply flex w-full min-w-0 flex-col gap-1;
 }
 
 .contribution-months {
-  @apply grid gap-[3px] text-xs text-gray-500 dark:text-gray-400 mb-1;
-  grid-template-columns: repeat(53, 10.5px);
+  @apply grid text-xs text-gray-500 dark:text-gray-400 mb-1;
+  grid-template-columns: repeat(var(--contribution-week-count), minmax(0, 1fr));
+  column-gap: var(--contribution-gap);
 }
 
 .contribution-month-label {
-  @apply text-[11px] leading-none overflow-hidden whitespace-nowrap;
+  @apply leading-none overflow-hidden whitespace-nowrap;
   width: 20px;
+  font-size: clamp(8px, 0.75vw, 11px);
 }
 
 .contribution-grid {
-  @apply flex gap-[3px];
+  @apply grid;
+  grid-template-columns: repeat(var(--contribution-week-count), minmax(0, 1fr));
+  column-gap: var(--contribution-gap);
 }
 
 .contribution-week {
-  @apply flex flex-col gap-[3px];
+  @apply flex min-w-0 flex-col;
+  row-gap: var(--contribution-gap);
 }
 
 .contribution-square {
-  @apply w-[10.5px] h-[10.5px] rounded-xs transition-colors relative;
+  @apply rounded-xs transition-colors relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 /* Custom tooltip */
