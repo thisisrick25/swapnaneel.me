@@ -4,6 +4,18 @@ import { GIT_USERNAME } from '@/lib/constants';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITLAB_TOKEN = process.env.GITLAB_TOKEN;
 const CALENDAR_WEEK_COUNT = 53;
+const CALENDAR_REVALIDATE_SECONDS = 15 * 60;
+
+function getCalendarFetchOptions() {
+  if (process.env.NODE_ENV === 'development') {
+    return { cache: 'no-store' as const };
+  }
+
+  return {
+    cache: 'force-cache' as const,
+    next: { revalidate: CALENDAR_REVALIDATE_SECONDS },
+  };
+}
 
 // Types for normalized calendar data
 export type ContributionDay = {
@@ -79,7 +91,7 @@ async function fetchGitHubCalendar(): Promise<CalendarData | null> {
         query: GITHUB_QUERY,
         variables: { username: GIT_USERNAME },
       }),
-      cache: process.env.NODE_ENV === 'development' ? 'no-store' : 'force-cache',
+      ...getCalendarFetchOptions(),
     });
 
     const json = await res.json();
@@ -116,7 +128,7 @@ async function fetchGitLabCalendar(): Promise<CalendarData | null> {
 
     const res = await fetch(`https://gitlab.com/users/${GIT_USERNAME}/calendar.json`, {
       headers,
-      cache: process.env.NODE_ENV === 'development' ? 'no-store' : 'force-cache',
+      ...getCalendarFetchOptions(),
     });
 
     if (!res.ok) {
@@ -183,7 +195,7 @@ async function fetchGitLabCalendar(): Promise<CalendarData | null> {
 // Fetch both calendars in parallel (cached)
 export async function getBothCalendars(): Promise<{ github: CalendarData | null; gitlab: CalendarData | null }> {
   'use cache'
-  cacheLife('hours')
+  cacheLife('minutes')
 
   const [github, gitlab] = await Promise.all([
     fetchGitHubCalendar(),
