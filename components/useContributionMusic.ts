@@ -1,5 +1,10 @@
 "use client"
 
+// The playback follow-along is adapted from GitLab's contribution music:
+// app/assets/javascripts/easter_eggs/contribution_music/vue_in_place.js
+// at gitlab-org/gitlab@c1d6307db035e16ac4318614f5bdfdae10c1e6ee.
+// Copyright (c) 2011-present GitLab Inc., MIT Expat. See lib/contributionMusic/LICENSE.gitlab.txt.
+
 import {
   useEffect,
   useLayoutEffect,
@@ -64,7 +69,6 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
   // Unknown on the server, so the button only appears once the browser has answered.
   const hasAudio = useSyncExternalStore(subscribeToNothing, isAudioSupported, audioUnknown);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [shownWeeks, setShownWeeks] = useState(weeks);
 
   const playheadRef = useRef<HTMLDivElement | null>(null);
   const run = useRef<Run | null>(null);
@@ -72,12 +76,6 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
   const tonePlayer = useRef<Player | null>(null);
   const glows = useRef(new Set<Animation>());
   const streak = useRef<Streak>(NO_STREAK);
-
-  // Another calendar is showing, so the song that was playing is not this one's.
-  if (shownWeeks !== weeks) {
-    setShownWeeks(weeks);
-    setIsPlaying(false);
-  }
 
   const placePlayhead = (current: Run) => {
     const playhead = playheadRef.current;
@@ -265,13 +263,15 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
     return () => observer.disconnect();
   }, [isPlaying, gridRef]);
 
-  // Switching calendars leaves the old one's song with nothing to follow.
-  useEffect(
+  // Switching calendars leaves the old one's song with nothing to follow. Leaving the page hides
+  // the calendar and keeps its state, so the button is reset here too, before it is hidden.
+  useLayoutEffect(
     () => () => {
       run.current = null;
       songPlayer.current?.stop();
       glows.current.forEach((glow) => glow.cancel());
       glows.current.clear();
+      setIsPlaying(false);
     },
     [weeks],
   );
