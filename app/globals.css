@@ -548,6 +548,63 @@ html:has(dialog.contribution-player[open]) {
   color: var(--contribution-player-body);
 }
 
+/* Gaps and corners scale with the cells, so the grid keeps its shape at any size. */
+.contribution-player-track {
+  container-type: inline-size;
+}
+
+.contribution-player-cells {
+  gap: 0.2cqw;
+}
+
+.contribution-player-cell {
+  aspect-ratio: 1;
+  border-radius: 12%;
+}
+
+/* 12px at the 1152px-wide graph of a 1200px viewport, scaling with the graph from there. */
+.contribution-player-months {
+  height: 1.4em;
+  /* Unitless, so the line box grows with the font instead of clipping large labels. */
+  line-height: 1.4;
+  margin-bottom: 0.6em;
+  font-size: max(10px, 1.04cqw);
+}
+
+.contribution-player-playhead {
+  position: absolute;
+  bottom: -0.125rem;
+  width: 1px;
+  pointer-events: none;
+  background-color: var(--contribution-player-accent);
+}
+
+.contribution-player-stamp {
+  color: var(--contribution-player-accent);
+  opacity: 0.7;
+}
+
+/* Faint, so the year stays in the background behind the message. */
+.contribution-player-graph-muted {
+  opacity: 0.05;
+}
+
+.contribution-player-graph-scrolling {
+  mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+}
+
+.contribution-player-round {
+  @apply grid flex-none cursor-pointer place-items-center rounded-full transition-opacity;
+  width: 2.75rem;
+  height: 2.75rem;
+  background-color: var(--contribution-player-accent);
+  color: var(--contribution-player-background);
+}
+
+.contribution-player-round:hover {
+  opacity: 0.85;
+}
+
 /* Custom tooltip */
 .contribution-square[data-tooltip] {
   cursor: pointer;
