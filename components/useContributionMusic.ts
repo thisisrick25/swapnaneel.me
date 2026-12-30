@@ -69,6 +69,7 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
   // Unknown on the server, so the button only appears once the browser has answered.
   const hasAudio = useSyncExternalStore(subscribeToNothing, isAudioSupported, audioUnknown);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false);
 
   const playheadRef = useRef<HTMLDivElement | null>(null);
   const run = useRef<Run | null>(null);
@@ -217,22 +218,31 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
   };
 
   const playDayTone = (date: string) => {
-    if (!isAudioSupported()) {
-      return;
-    }
-
+    // Counted with or without sound, so the player opens in a browser that can't play audio.
     const next = advanceStreak(streak.current, date, performance.now());
 
     streak.current = next.streak;
-    tonePlayer.current ??= createPlayer({ onColumn: noop, onPosition: noop, onEnd: noop });
-    tonePlayer.current
-      .start({
-        columns: toneFor({ weeks, date, step: next.step }),
-        columnsPerSecond: 1 / TONE_SECONDS,
-        loop: false,
-      })
-      .catch(noop);
+
+    if (isAudioSupported()) {
+      tonePlayer.current ??= createPlayer({ onColumn: noop, onPosition: noop, onEnd: noop });
+      tonePlayer.current
+        .start({
+          columns: toneFor({ weeks, date, step: next.step }),
+          columnsPerSecond: 1 / TONE_SECONDS,
+          loop: false,
+        })
+        .catch(noop);
+    }
+
+    if (next.opens) {
+      // The player has its own song, so the calendar's stops.
+      stopSong();
+      setIsPlaying(false);
+      setIsPlayerOpen(true);
+    }
   };
+
+  const closePlayer = () => setIsPlayerOpen(false);
 
   // The playhead only exists while playing, so it is placed once it is in the grid. The grid is
   // fluid, so a resize mid-song moves its columns.
@@ -264,7 +274,8 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
   }, [isPlaying, gridRef]);
 
   // Switching calendars leaves the old one's song with nothing to follow. Leaving the page hides
-  // the calendar and keeps its state, so the button is reset here too, before it is hidden.
+  // the calendar and keeps its state, so the button is reset and the player closed here too,
+  // before it is hidden.
   useLayoutEffect(
     () => () => {
       run.current = null;
@@ -272,6 +283,7 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
       glows.current.forEach((glow) => glow.cancel());
       glows.current.clear();
       setIsPlaying(false);
+      setIsPlayerOpen(false);
     },
     [weeks],
   );
@@ -292,5 +304,7 @@ export function useContributionMusic({ weeks, source, gridRef }: Options) {
     toggle,
     playDayTone,
     playheadRef,
+    isPlayerOpen,
+    closePlayer,
   };
 }

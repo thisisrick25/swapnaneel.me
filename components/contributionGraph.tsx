@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, type CSSProperties } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { GIT_USERNAME } from '@/lib/constants';
 import { space_grotesk } from '@/fonts';
@@ -16,6 +17,9 @@ type Source = 'github' | 'gitlab';
 
 // The same array every render, so a source without data is not mistaken for a new calendar.
 const NO_WEEKS: ContributionWeek[] = [];
+
+// Fetched the first time the song player opens: most visitors never open it.
+const ContributionPlayer = dynamic(() => import('@/components/contributionPlayer'), { ssr: false });
 
 type Props = {
   github: CalendarData | null;
@@ -68,11 +72,12 @@ export default function ContributionGraph({ github, gitlab }: Props) {
   const monthLabels = data ? getMonthLabels(data.weeks) : [];
 
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const { canPlay, isPlaying, toggle, playDayTone, playheadRef } = useContributionMusic({
-    weeks: data?.weeks ?? NO_WEEKS,
-    source,
-    gridRef,
-  });
+  const { canPlay, isPlaying, toggle, playDayTone, playheadRef, isPlayerOpen, closePlayer } =
+    useContributionMusic({
+      weeks: data?.weeks ?? NO_WEEKS,
+      source,
+      gridRef,
+    });
 
   // Don't render if no data at all
   if (!github && !gitlab) return null;
@@ -81,6 +86,10 @@ export default function ContributionGraph({ github, gitlab }: Props) {
     <section className="mb-12 relative" id="activity">
       {/* Tooltip Portal - Fixed Position to escape overflow clipping */}
       {tooltip && <CalendarToolTip x={tooltip.x} y={tooltip.y} content={tooltip.content} />}
+
+      {isPlayerOpen && data && (
+        <ContributionPlayer source={source} weeks={data.weeks} onClose={closePlayer} />
+      )}
 
       <div className="section-header">
         <h2 className={space_grotesk.className}>Activity</h2>

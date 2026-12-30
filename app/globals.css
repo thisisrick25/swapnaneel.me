@@ -427,6 +427,127 @@ input[type="email"] {
   height: 10.5px;
 }
 
+/* Contribution song player. Adapted from GitLab's contribution music player
+   (contribution_music_app.vue, MIT Expat; see lib/contributionMusic/LICENSE.gitlab.txt).
+   Dark whatever the site theme: its colours come from the calendar it plays. */
+.contribution-player {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color-scheme: dark;
+  background-color: var(--contribution-player-background);
+  color: var(--contribution-player-text);
+}
+
+.contribution-player::backdrop {
+  background-color: var(--contribution-player-background);
+}
+
+/* The page behind the player stays where it was. */
+html:has(dialog.contribution-player[open]) {
+  overflow: hidden;
+}
+
+/* The layout sits on this, not on the dialog: a display of its own would show a closed dialog. */
+.contribution-player-screen {
+  @apply relative flex h-full flex-col p-6;
+  overflow-x: hidden;
+  /* A short screen scrolls instead of losing the Play button. */
+  overflow-y: auto;
+}
+
+@keyframes contribution-player-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.contribution-player-enter {
+  animation: contribution-player-enter 450ms ease-out both;
+  animation-delay: var(--contribution-player-enter-delay, 0ms);
+}
+
+/* The site's reduced-motion rule shortens animations but keeps their delays,
+   which would leave each part hidden until its turn. */
+@media (prefers-reduced-motion: reduce) {
+  .contribution-player-enter {
+    animation: none;
+  }
+}
+
+.contribution-player-muted {
+  color: var(--contribution-player-muted);
+}
+
+.contribution-player-mono {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.contribution-player-close {
+  @apply grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-md transition-colors;
+  color: var(--contribution-player-text);
+}
+
+.contribution-player-close:hover {
+  background-color: color-mix(in srgb, var(--contribution-player-text) 12%, transparent);
+}
+
+/* Keeps the lines to a readable length on wide screens. Sizes scale with the
+   viewport, from a phone's to a desktop's, so the lead stays the loudest thing
+   on screen at any size. */
+.contribution-player-intro {
+  max-width: 60rem;
+}
+
+.contribution-player-lead {
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.contribution-player-count {
+  background-image: var(--contribution-player-count-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+.contribution-player-body {
+  max-width: 44rem;
+  color: var(--contribution-player-body);
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.contribution-player-setting {
+  color: var(--contribution-player-accent);
+}
+
+.contribution-player-confirm {
+  @apply cursor-pointer rounded-md px-4 py-2 text-sm font-semibold transition-opacity;
+  background-color: var(--contribution-player-accent);
+  color: var(--contribution-player-background);
+}
+
+.contribution-player-confirm:hover {
+  opacity: 0.85;
+}
+
+.contribution-player-silent-description {
+  color: var(--contribution-player-body);
+}
+
 /* Custom tooltip */
 .contribution-square[data-tooltip] {
   cursor: pointer;

@@ -417,3 +417,44 @@ test('the playhead is centred on its front', () => {
   assert.equal(playheadLeft(20), '19px');
   assert.equal(playheadLeft(10.75), '9.75px');
 });
+
+function fakeCanvas() {
+  const rects = [];
+  const cleared = [];
+  const context = {
+    fillStyle: '',
+    setTransform() {},
+    clearRect(...area) {
+      cleared.push(area);
+    },
+    fillRect(...rect) {
+      rects.push([context.fillStyle, ...rect]);
+    },
+  };
+
+  return { canvas: { clientWidth: 100, clientHeight: 50, width: 0, height: 0, getContext: () => context }, rects, cleared };
+}
+
+test('the empty wave is drawn at the screen\'s pixel density', () => {
+  const { drawEmptyWave } = load('emptyWave', { window: { devicePixelRatio: 2 } });
+  const { canvas, rects, cleared } = fakeCanvas();
+
+  drawEmptyWave(canvas);
+
+  assert.equal(canvas.width, 200);
+  assert.equal(canvas.height, 100);
+  assert.deepEqual(cleared, [[0, 0, 100, 50]]);
+  assert.ok(rects.length > 0);
+});
+
+test('the empty wave is the same every time it is drawn', () => {
+  const { drawEmptyWave } = load('emptyWave', { window: { devicePixelRatio: 1 } });
+  const first = fakeCanvas();
+  const second = fakeCanvas();
+
+  drawEmptyWave(first.canvas);
+  drawEmptyWave(second.canvas);
+
+  assert.deepEqual(first.rects, second.rects);
+  assert.equal(first.rects[0].length, 5);
+});
