@@ -433,22 +433,24 @@ input[type="email"] {
 .contribution-player {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  max-width: none;
-  height: 100vh;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  height: min(48rem, 90vh);
+  height: min(48rem, 90dvh);
+  max-height: 90dvh;
+  margin: auto;
   padding: 0;
   border: 0;
+  border-radius: 1rem;
   overflow: hidden;
   color-scheme: dark;
   background-color: var(--contribution-player-background);
   color: var(--contribution-player-text);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
 }
 
 .contribution-player::backdrop {
-  background-color: var(--contribution-player-background);
+  background-color: rgb(0 0 0 / 0.72);
 }
 
 /* The page behind the player stays where it was. */
