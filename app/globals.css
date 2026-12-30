@@ -361,9 +361,26 @@ input[type="email"] {
 }
 
 .contribution-grid {
-  @apply grid;
+  /* The playhead's containing block */
+  @apply relative grid;
   grid-template-columns: repeat(var(--contribution-week-count), minmax(0, 1fr));
   column-gap: var(--contribution-gap);
+}
+
+/* Each day plays its note when clicked */
+.contribution-grid .contribution-square {
+  cursor: pointer;
+}
+
+/* Positioned along the grid by the song as it plays */
+.contribution-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* Above a hovered day's tooltip arrow, below the tooltip itself */
+  z-index: 2;
+  pointer-events: none;
 }
 
 .contribution-week {
@@ -382,6 +399,32 @@ input[type="email"] {
 .contribution-legend .contribution-square {
   width: 10.5px;
   flex: none;
+}
+
+/* Play button: a legend square holding a play or stop glyph */
+.contribution-play {
+  @apply relative grid flex-none place-items-center rounded-xs bg-gray-200 text-gray-600 transition-colors dark:bg-zinc-800 dark:text-gray-300;
+  width: 10.5px;
+  height: 10.5px;
+  cursor: pointer;
+}
+
+.contribution-play:hover {
+  @apply bg-gray-300 text-gray-900 dark:bg-zinc-700 dark:text-white;
+}
+
+/* The square is small, so it is pressed through a larger area around it */
+.contribution-play::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+/* A rule as tall as the legend's squares, setting the button apart from the legend */
+.contribution-play-divider {
+  @apply mx-1 flex-none bg-gray-300 dark:bg-zinc-700;
+  width: 1px;
+  height: 10.5px;
 }
 
 /* Custom tooltip */

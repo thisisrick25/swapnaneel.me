@@ -359,3 +359,61 @@ test('each calendar has its own playhead colour', () => {
 
   assert.deepEqual(plain(glow.PLAYHEAD_COLOR), { github: '#56d364', gitlab: '#fb8017' });
 });
+
+// A grid whose week columns sit at the given viewport positions.
+const gridAt = ({ left, border = 0 }) => ({
+  clientLeft: border,
+  getBoundingClientRect: () => ({ left }),
+});
+const columnAt = (left, width = 10) => ({
+  getBoundingClientRect: () => ({ left, width }),
+});
+
+test('week columns are measured from the grid edge without rounding', () => {
+  const { measureColumns } = load('playhead');
+
+  const layout = measureColumns(gridAt({ left: 100.5, border: 1 }), [
+    columnAt(101.5),
+    columnAt(112.25),
+    columnAt(123),
+  ]);
+
+  assert.deepEqual(plain(layout), { lefts: [0, 10.75, 21.5], step: 10.75 });
+});
+
+test('a calendar with a single week steps by that week\'s width', () => {
+  const { measureColumns } = load('playhead');
+
+  const layout = measureColumns(gridAt({ left: 40 }), [columnAt(40, 12.5)]);
+
+  assert.deepEqual(plain(layout), { lefts: [0], step: 12.5 });
+});
+
+test('the playhead front moves through each week as the song plays', () => {
+  const { frontAt } = load('playhead');
+  const layout = { lefts: [0, 10, 20, 30], step: 10 };
+
+  assert.equal(frontAt(layout, 0), 0);
+  assert.equal(frontAt(layout, 0.5), 20);
+  assert.equal(frontAt(layout, 0.625), 25);
+});
+
+test('the playhead front follows uneven columns, not an even split of the grid', () => {
+  const { frontAt } = load('playhead');
+
+  // Halfway through the third of three weeks: its own left edge plus half a step.
+  assert.equal(frontAt({ lefts: [0, 11, 21], step: 10.5 }, 2.5 / 3), 26.25);
+});
+
+test('the playhead front stops at the last week\'s far edge', () => {
+  const { frontAt } = load('playhead');
+
+  assert.equal(frontAt({ lefts: [0, 10, 20, 30], step: 10 }, 1), 40);
+});
+
+test('the playhead is centred on its front', () => {
+  const { playheadLeft } = load('playhead');
+
+  assert.equal(playheadLeft(20), '19px');
+  assert.equal(playheadLeft(10.75), '9.75px');
+});
