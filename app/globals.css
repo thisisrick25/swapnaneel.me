@@ -378,6 +378,12 @@ input[type="email"] {
   aspect-ratio: 1;
 }
 
+/* Legend squares sit outside the calendar grid, so they need a fixed size */
+.contribution-legend .contribution-square {
+  width: 10.5px;
+  flex: none;
+}
+
 /* Custom tooltip */
 .contribution-square[data-tooltip] {
   cursor: pointer;
