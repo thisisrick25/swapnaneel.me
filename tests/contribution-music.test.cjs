@@ -281,3 +281,37 @@ test('advanceStreak starts over after a pause or on another day', () => {
   assert.equal(advanceStreak(first.streak, '2026-03-04', 1100).step, 0);
   assert.equal(advanceStreak(first.streak, '2026-03-05', 200).step, 0);
 });
+
+test('advanceStreak opens the player on the fifth quick click', () => {
+  const { advanceStreak } = loadSong();
+  let streak = { key: null, clicks: 0, at: 0 };
+  const opens = [0, 500, 900, 1300, 1700].map((now) => {
+    const next = advanceStreak(streak, '2026-03-04', now);
+
+    streak = next.streak;
+
+    return next.opens;
+  });
+
+  assert.deepEqual(opens, [false, false, false, false, true]);
+});
+
+test('advanceStreak does not open the player on a click on another day', () => {
+  const { advanceStreak } = loadSong();
+  let streak = { key: null, clicks: 0, at: 0 };
+
+  [0, 500, 900, 1300].forEach((now) => {
+    streak = advanceStreak(streak, '2026-03-04', now).streak;
+  });
+
+  assert.equal(advanceStreak(streak, '2026-03-05', 1700).opens, false);
+});
+
+test('every scale has a name to show', () => {
+  const { SCALES } = loadSong();
+
+  assert.deepEqual(
+    plain(SCALES.map(({ text }) => text)),
+    ['Major pentatonic', 'Minor pentatonic', 'Egyptian', 'Yo (Japanese)'],
+  );
+});

@@ -34,10 +34,15 @@ export type Streak = { key: string | null; clicks: number; at: number };
 const DAYS_IN_THE_WEEK = 7;
 
 export const SCALES = [
-  { value: 'majorPentatonic', brightness: 1, intervals: [0, 2, 4, 7, 9] },
-  { value: 'minorPentatonic', brightness: 0.55, intervals: [0, 3, 5, 7, 10] },
-  { value: 'egyptian', brightness: 0.7, intervals: [0, 2, 5, 7, 10] },
-  { value: 'yo', brightness: 0.85, intervals: [0, 2, 5, 7, 9] },
+  { value: 'majorPentatonic', brightness: 1, intervals: [0, 2, 4, 7, 9], text: 'Major pentatonic' },
+  {
+    value: 'minorPentatonic',
+    brightness: 0.55,
+    intervals: [0, 3, 5, 7, 10],
+    text: 'Minor pentatonic',
+  },
+  { value: 'egyptian', brightness: 0.7, intervals: [0, 2, 5, 7, 10], text: 'Egyptian' },
+  { value: 'yo', brightness: 0.85, intervals: [0, 2, 5, 7, 9], text: 'Yo (Japanese)' },
 ];
 
 const ROOT_MIDI = 48;
@@ -104,7 +109,7 @@ const MONTHS_IN_THE_YEAR = 12;
 
 export const MIN_ACTIVE_DAYS = 4;
 
-const CLICKS_TO_RESET = 5;
+const CLICKS_TO_OPEN = 5;
 const CLICK_WINDOW_MS = 1000;
 const TONE_VOICE = VOICES[2];
 
@@ -279,17 +284,20 @@ export const toneFor = ({
   return [[{ frequency: midiToFrequency(pitches[weekdayOf(date)]), voice: TONE_VOICE }]];
 };
 
-// Quick repeat clicks on the same day climb the scale; the fifth starts the climb over.
+// Quick repeat clicks on the same day climb the scale; the fifth opens the player and
+// starts the climb over.
 export const advanceStreak = (
   streak: Streak,
   key: string,
   now: number,
-): { streak: Streak; step: number } => {
+): { streak: Streak; step: number; opens: boolean } => {
   const isStreak = key === streak.key && now - streak.at < CLICK_WINDOW_MS;
   const clicks = isStreak ? streak.clicks + 1 : 1;
+  const opens = clicks === CLICKS_TO_OPEN;
 
   return {
-    streak: clicks === CLICKS_TO_RESET ? { key: null, clicks: 0, at: 0 } : { key, clicks, at: now },
+    streak: opens ? { key: null, clicks: 0, at: 0 } : { key, clicks, at: now },
     step: clicks - 1,
+    opens,
   };
 };
