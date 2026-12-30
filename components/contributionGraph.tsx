@@ -19,7 +19,12 @@ type Source = 'github' | 'gitlab';
 const NO_WEEKS: ContributionWeek[] = [];
 
 // Fetched the first time the song player opens: most visitors never open it.
-const ContributionPlayer = dynamic(() => import('@/components/contributionPlayer'), { ssr: false });
+// If it can't be fetched (offline, or a tab left open across a deploy), nothing
+// opens, rather than the error page replacing the site over a hidden extra.
+const ContributionPlayer = dynamic(
+  () => import('@/components/contributionPlayer').catch(() => ({ default: () => null })),
+  { ssr: false },
+);
 
 type Props = {
   github: CalendarData | null;

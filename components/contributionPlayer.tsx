@@ -6,6 +6,7 @@
 // Copyright (c) 2011-present GitLab Inc., MIT Expat. See lib/contributionMusic/LICENSE.gitlab.txt.
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { LuPause, LuPlay, LuX } from 'react-icons/lu';
 import { SiGithub, SiGitlab } from 'react-icons/si';
@@ -134,7 +135,11 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
   const markPassed = (weekIndex: number, colors: number) => {
     if (colors !== colorsRun.current) return;
 
-    setPassedWeeks((passed) => (passed.includes(weekIndex) ? passed : [...passed, weekIndex]));
+    // Committed before the next paint: the glow has just let go of the square,
+    // which would otherwise show its unlit colour for a frame.
+    flushSync(() => {
+      setPassedWeeks((passed) => (passed.includes(weekIndex) ? passed : [...passed, weekIndex]));
+    });
   };
 
   // Animated directly rather than through styles, so each glow runs its full
