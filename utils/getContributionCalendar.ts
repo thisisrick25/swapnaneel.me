@@ -65,12 +65,12 @@ function mapGitHubLevel(level: string): 0 | 1 | 2 | 3 | 4 {
   }
 }
 
-// Map count to level (for GitLab)
+// GitLab's own grading: 1-9, 10-19, 20-29, 30+
 function countToLevel(count: number): 0 | 1 | 2 | 3 | 4 {
   if (count === 0) return 0;
-  if (count <= 3) return 1;
-  if (count <= 6) return 2;
-  if (count <= 9) return 3;
+  if (count < 10) return 1;
+  if (count < 20) return 2;
+  if (count < 30) return 3;
   return 4;
 }
 

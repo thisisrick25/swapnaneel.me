@@ -361,9 +361,26 @@ input[type="email"] {
 }
 
 .contribution-grid {
-  @apply grid;
+  /* The playhead's containing block */
+  @apply relative grid;
   grid-template-columns: repeat(var(--contribution-week-count), minmax(0, 1fr));
   column-gap: var(--contribution-gap);
+}
+
+/* Each day plays its note when clicked */
+.contribution-grid .contribution-square {
+  cursor: pointer;
+}
+
+/* Positioned along the grid by the song as it plays */
+.contribution-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* Above a hovered day's tooltip arrow, below the tooltip itself */
+  z-index: 2;
+  pointer-events: none;
 }
 
 .contribution-week {
@@ -382,6 +399,228 @@ input[type="email"] {
 .contribution-legend .contribution-square {
   width: 10.5px;
   flex: none;
+}
+
+/* Play button: a legend square holding a play or stop glyph */
+.contribution-play {
+  @apply relative grid flex-none place-items-center rounded-xs bg-gray-200 text-gray-600 transition-colors dark:bg-zinc-800 dark:text-gray-300;
+  width: 10.5px;
+  height: 10.5px;
+  cursor: pointer;
+}
+
+.contribution-play:hover {
+  @apply bg-gray-300 text-gray-900 dark:bg-zinc-700 dark:text-white;
+}
+
+/* The square is small, so it is pressed through a larger area around it */
+.contribution-play::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+/* A rule as tall as the legend's squares, setting the button apart from the legend */
+.contribution-play-divider {
+  @apply mx-1 flex-none bg-gray-300 dark:bg-zinc-700;
+  width: 1px;
+  height: 10.5px;
+}
+
+/* Contribution song player. Adapted from GitLab's contribution music player
+   (contribution_music_app.vue, MIT Expat; see lib/contributionMusic/LICENSE.gitlab.txt).
+   Dark whatever the site theme: its colours come from the calendar it plays. */
+.contribution-player {
+  position: fixed;
+  inset: 0;
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  height: min(36rem, 75vh);
+  height: min(36rem, 75dvh);
+  max-height: 75dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  color-scheme: dark;
+  background-color: var(--contribution-player-background);
+  color: var(--contribution-player-text);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
+}
+
+.contribution-player::backdrop {
+  background-color: rgb(0 0 0 / 0.72);
+}
+
+/* The page behind the player stays where it was. */
+html:has(dialog.contribution-player[open]) {
+  overflow: hidden;
+}
+
+/* The layout sits on this, not on the dialog: a display of its own would show a closed dialog. */
+.contribution-player-screen {
+  @apply relative flex h-full flex-col p-6;
+  overflow-x: hidden;
+  /* A short screen scrolls instead of losing the Play button. */
+  overflow-y: auto;
+}
+
+@keyframes contribution-player-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.contribution-player-enter {
+  animation: contribution-player-enter 450ms ease-out both;
+  animation-delay: var(--contribution-player-enter-delay, 0ms);
+}
+
+/* The site's reduced-motion rule shortens animations but keeps their delays,
+   which would leave each part hidden until its turn. */
+@media (prefers-reduced-motion: reduce) {
+  .contribution-player-enter {
+    animation: none;
+  }
+}
+
+.contribution-player-muted {
+  color: var(--contribution-player-muted);
+}
+
+.contribution-player-mono {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.contribution-player-close {
+  @apply grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-md transition-colors;
+  color: var(--contribution-player-text);
+}
+
+.contribution-player-close:hover {
+  background-color: color-mix(in srgb, var(--contribution-player-text) 12%, transparent);
+}
+
+/* Keeps the lines to a readable length on wide screens. Sizes scale with the
+   viewport, from a phone's to a desktop's, so the lead stays the loudest thing
+   on screen at any size. */
+.contribution-player-intro {
+  max-width: 60rem;
+}
+
+.contribution-player-lead {
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.contribution-player-count {
+  background-image: var(--contribution-player-count-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+.contribution-player-body {
+  max-width: 44rem;
+  color: var(--contribution-player-body);
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.contribution-player-setting {
+  color: var(--contribution-player-accent);
+}
+
+.contribution-player-confirm {
+  @apply cursor-pointer rounded-md px-4 py-2 text-sm font-semibold transition-opacity;
+  background-color: var(--contribution-player-accent);
+  color: var(--contribution-player-background);
+}
+
+.contribution-player-confirm:hover {
+  opacity: 0.85;
+}
+
+.contribution-player-silent-description {
+  color: var(--contribution-player-body);
+}
+
+/* Gaps and corners scale with the cells, so the grid keeps its shape at any size. */
+.contribution-player-track {
+  container-type: inline-size;
+}
+
+.contribution-player-cells {
+  gap: 0.2cqw;
+}
+
+.contribution-player-cell {
+  aspect-ratio: 1;
+  border-radius: 12%;
+}
+
+/* 12px at the 1152px-wide graph of a 1200px viewport, scaling with the graph from there. */
+.contribution-player-months {
+  height: 1.4em;
+  /* Unitless, so the line box grows with the font instead of clipping large labels. */
+  line-height: 1.4;
+  margin-bottom: 0.6em;
+  font-size: max(10px, 1.04cqw);
+}
+
+.contribution-player-playhead {
+  position: absolute;
+  bottom: -0.125rem;
+  width: 1px;
+  pointer-events: none;
+  background-color: var(--contribution-player-accent);
+}
+
+.contribution-player-stamp {
+  color: var(--contribution-player-accent);
+  opacity: 0.7;
+}
+
+/* Faint, so the year stays in the background behind the message. */
+.contribution-player-graph-muted {
+  opacity: 0.05;
+}
+
+.contribution-player-graph-scrolling {
+  mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+}
+
+.contribution-player-round {
+  @apply grid flex-none cursor-pointer place-items-center rounded-full transition-opacity;
+  width: 2.75rem;
+  height: 2.75rem;
+  background-color: var(--contribution-player-accent);
+  color: var(--contribution-player-background);
+}
+
+.contribution-player-round:hover {
+  opacity: 0.85;
+}
+
+/* GitLab's layout: one full-width canvas behind the button, bars mirrored out from it. */
+.contribution-player-visualizer {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  width: 100%;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--contribution-player-accent);
+}
+
+.contribution-player-round {
+  position: relative;
 }
 
 /* Custom tooltip */

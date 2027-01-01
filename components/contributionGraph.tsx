@@ -1,15 +1,30 @@
 "use client"
 
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { GIT_USERNAME } from '@/lib/constants';
 import { space_grotesk } from '@/fonts';
 import { LuExternalLink } from 'react-icons/lu';
 import { SiGithub, SiGitlab } from 'react-icons/si';
-import type { CalendarData } from '@/utils/getContributionCalendar';
+import type { CalendarData, ContributionWeek } from '@/utils/getContributionCalendar';
 import CalendarToolTip, { useCalendarTooltip } from '@/components/calendarToolTip';
+import { useContributionMusic } from '@/components/useContributionMusic';
+import { PLAYHEAD_COLOR } from '@/lib/contributionMusic/glow';
+import { PLAYHEAD_WIDTH } from '@/lib/contributionMusic/playhead';
 
 type Source = 'github' | 'gitlab';
+
+// The same array every render, so a source without data is not mistaken for a new calendar.
+const NO_WEEKS: ContributionWeek[] = [];
+
+// Fetched the first time the song player opens: most visitors never open it.
+// If it can't be fetched (offline, or a tab left open across a deploy), nothing
+// opens, rather than the error page replacing the site over a hidden extra.
+const ContributionPlayer = dynamic(
+  () => import('@/components/contributionPlayer').catch(() => ({ default: () => null })),
+  { ssr: false },
+);
 
 type Props = {
   github: CalendarData | null;
@@ -61,6 +76,14 @@ export default function ContributionGraph({ github, gitlab }: Props) {
   const data = source === 'github' ? github : gitlab;
   const monthLabels = data ? getMonthLabels(data.weeks) : [];
 
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const { canPlay, isPlaying, toggle, playDayTone, playheadRef, isPlayerOpen, closePlayer } =
+    useContributionMusic({
+      weeks: data?.weeks ?? NO_WEEKS,
+      source,
+      gridRef,
+    });
+
   // Don't render if no data at all
   if (!github && !gitlab) return null;
 
@@ -68,6 +91,10 @@ export default function ContributionGraph({ github, gitlab }: Props) {
     <section className="mb-12 relative" id="activity">
       {/* Tooltip Portal - Fixed Position to escape overflow clipping */}
       {tooltip && <CalendarToolTip x={tooltip.x} y={tooltip.y} content={tooltip.content} />}
+
+      {isPlayerOpen && data && (
+        <ContributionPlayer source={source} weeks={data.weeks} onClose={closePlayer} />
+      )}
 
       <div className="section-header">
         <h2 className={space_grotesk.className}>Activity</h2>
@@ -148,7 +175,7 @@ export default function ContributionGraph({ github, gitlab }: Props) {
               </div>
 
               {/* Grid of contribution squares */}
-              <div className="contribution-grid">
+              <div className="contribution-grid" ref={gridRef}>
                 {data.weeks.map((week, weekIndex) => (
                   <div key={weekIndex} className="contribution-week">
                     {week.days.map((day) => (
@@ -157,10 +184,21 @@ export default function ContributionGraph({ github, gitlab }: Props) {
                         className={`contribution-square ${getLevelClass(day.level)}`}
                         onMouseEnter={(e) => onMouseEnter(e, day.count, day.date)}
                         onMouseLeave={onMouseLeave}
+                        onClick={() => playDayTone(day.date)}
                       />
                     ))}
                   </div>
                 ))}
+
+                {/* Sweeps across the year while its song plays */}
+                {isPlaying && (
+                  <div
+                    ref={playheadRef}
+                    className="contribution-playhead"
+                    style={{ width: PLAYHEAD_WIDTH, backgroundColor: PLAYHEAD_COLOR[source] }}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -176,6 +214,25 @@ export default function ContributionGraph({ github, gitlab }: Props) {
 
             {/* Less to More legend */}
             <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+              {/* Plays the year as music */}
+              {canPlay && (
+                <>
+                  <button
+                    type="button"
+                    className="contribution-play"
+                    onClick={toggle}
+                    aria-label={isPlaying ? 'Stop contribution song' : 'Play contribution song'}
+                    aria-pressed={isPlaying}
+                  >
+                    <svg viewBox="0 0 7 7" width="7" height="7" fill="currentColor" aria-hidden="true">
+                      {isPlaying
+                        ? <rect width="6" height="6" x="0.5" y="0.5" />
+                        : <polygon points="1,0 7,3.5 1,7" />}
+                    </svg>
+                  </button>
+                  <span className="contribution-play-divider" aria-hidden="true" />
+                </>
+              )}
               <span>Less</span>
               <div className={`${source}`}>
                 <div className="contribution-legend flex gap-1">
