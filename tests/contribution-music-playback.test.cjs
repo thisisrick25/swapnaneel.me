@@ -67,6 +67,15 @@ function loadSynth() {
     createDelay = node;
     createBiquadFilter = node;
 
+    createAnalyser() {
+      const analyser = node();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.8;
+      analyser.frequencyBinCount = 128;
+      analyser.getByteFrequencyData = (data) => data.fill(0);
+      return analyser;
+    }
+
     createOscillator() {
       audio.oscillators += 1;
 

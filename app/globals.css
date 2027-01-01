@@ -435,9 +435,9 @@ input[type="email"] {
   inset: 0;
   width: min(64rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
-  height: min(48rem, 90vh);
-  height: min(48rem, 90dvh);
-  max-height: 90dvh;
+  height: min(36rem, 75vh);
+  height: min(36rem, 75dvh);
+  max-height: 75dvh;
   margin: auto;
   padding: 0;
   border: 0;
@@ -605,6 +605,22 @@ html:has(dialog.contribution-player[open]) {
 
 .contribution-player-round:hover {
   opacity: 0.85;
+}
+
+/* GitLab's layout: one full-width canvas behind the button, bars mirrored out from it. */
+.contribution-player-visualizer {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  width: 100%;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--contribution-player-accent);
+}
+
+.contribution-player-round {
+  position: relative;
 }
 
 /* Custom tooltip */

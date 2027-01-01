@@ -24,7 +24,7 @@ export type PlayerTheme = {
 
 export const PLAYER_THEMES: Record<Source, PlayerTheme> = {
   github: {
-    title: 'The sound of GitHub',
+    title: 'GitHub',
     background: '#0d1117',
     text: '#f0f6fc',
     muted: '#8b949e',
@@ -35,7 +35,7 @@ export const PLAYER_THEMES: Record<Source, PlayerTheme> = {
     countGradient: 'linear-gradient(90deg, #f0fff4, #aff5b4 35%, #56d364 70%, #2ea043)',
   },
   gitlab: {
-    title: 'The sound of GitLab',
+    title: 'GitLab',
     background: '#18171d',
     text: '#f7f7f5',
     muted: '#8a8888',
@@ -72,13 +72,13 @@ export const PLAYER_TEXT = {
   pause: 'Pause',
   leadOne: 'contribution in one year.',
   leadMany: 'contributions in one year.',
-  shipped: "They didn't just show up. They shipped.",
-  // 'We turned it into a song. Key of %{key}. %{scale} scale. %{bpm} BPM. Theirs alone.'
+  shipped: "I didn't just show up. I shipped.",
+  // 'I turned it into a song. Key of %{key}. %{scale} scale. %{bpm} BPM. Mine alone.'
   tune: {
-    beforeKey: 'We turned it into a song. Key of ',
+    beforeKey: 'I turned it into a song. Key of ',
     beforeScale: '. ',
     beforeBpm: ' scale. ',
-    afterBpm: '\u00a0BPM. Theirs alone.',
+    afterBpm: '\u00a0BPM. Mine alone.',
   },
   graphLabel: 'Contribution activity for the last 12 months',
   emptyTitle: 'Hear that? Neither do I.',

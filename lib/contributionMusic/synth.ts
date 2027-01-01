@@ -29,6 +29,7 @@ export type Player = {
   start: (options: StartOptions) => Promise<void>;
   stop: () => void;
   destroy: () => void;
+  readSpectrum: () => Uint8Array;
 };
 
 type ScheduledNote = Note & { startTime: number; columnSeconds: number };
@@ -60,6 +61,7 @@ const softClipCurve = () => {
 export const createPlayer = ({ onColumn, onPosition, onEnd }: PlayerCallbacks): Player => {
   let context: AudioContext | null = null;
   let master: GainNode | null = null;
+  let analyser: AnalyserNode | null = null;
   let bus: GainNode | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
   let frame: number | null = null;
@@ -97,11 +99,15 @@ export const createPlayer = ({ onColumn, onPosition, onEnd }: PlayerCallbacks): 
     const wet = audio.createGain();
     wet.gain.value = ECHO_MIX;
 
+    analyser = audio.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.8;
+
     master.connect(shaper);
     master.connect(delay);
     delay.connect(rumble).connect(damp).connect(feedback).connect(delay);
     delay.connect(wet).connect(shaper);
-    shaper.connect(audio.destination);
+    shaper.connect(analyser).connect(audio.destination);
   };
 
   const playNote = (
@@ -285,7 +291,18 @@ export const createPlayer = ({ onColumn, onPosition, onEnd }: PlayerCallbacks): 
     context?.close();
     context = null;
     master = null;
+    analyser = null;
   };
 
-  return { start, stop, destroy };
+  // Byte levels (0-255), as GitLab's visualizer expects.
+  const readSpectrum = () => {
+    if (!analyser) {
+      return new Uint8Array(128);
+    }
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    return data;
+  };
+
+  return { start, stop, destroy, readSpectrum };
 };

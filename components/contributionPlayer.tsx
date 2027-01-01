@@ -7,11 +7,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
-import Image from 'next/image';
 import { LuPause, LuPlay, LuX } from 'react-icons/lu';
 import { SiGithub, SiGitlab } from 'react-icons/si';
-import { space_grotesk } from '@/fonts';
-import { GIT_USERNAME } from '@/lib/constants';
 import { drawEmptyWave } from '@/lib/contributionMusic/emptyWave';
 import { GLOW_STOPS, glowCell, type GlowStop } from '@/lib/contributionMusic/glow';
 import {
@@ -36,8 +33,10 @@ import {
 } from '@/lib/contributionMusic/playerModel';
 import { buildSong, weekdayOf } from '@/lib/contributionMusic/song';
 import { createPlayer, isAudioSupported, type Player } from '@/lib/contributionMusic/synth';
+import { createVisualizer } from '@/lib/contributionMusic/visualizer';
 import type { ContributionDay, ContributionWeek } from '@/utils/getContributionCalendar';
 import { siteMetadata } from '@/utils/siteMetadata';
+import { GIT_USERNAME } from '@/lib/constants';
 
 type Props = {
   source: Source;
@@ -79,6 +78,7 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const introPlayRef = useRef<HTMLButtonElement | null>(null);
   const roundPlayRef = useRef<HTMLButtonElement | null>(null);
+  const visualizerRef = useRef<HTMLCanvasElement | null>(null);
   const graphRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +88,7 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
   const lastPosition = useRef(0);
   const colorsRun = useRef(0);
   const colorsTimeout = useRef<number | undefined>(undefined);
+  const visualizer = useRef<ReturnType<typeof createVisualizer> | null>(null);
   // Only ever rendered in the browser, so these can be read straight away.
   const [hasAudio] = useState(isAudioSupported);
   // A first guess that is right on all but the narrowest screens, until the graph is measured.
@@ -267,7 +268,16 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
     // The dialog focuses its first button, the close button; the way in is Play.
     introPlayRef.current?.focus();
 
-    return () => dialog.close();
+    const onDialogClick = (event: MouseEvent) => {
+      // Click on the backdrop (the dialog itself) closes the popup.
+      if (event.target === dialog) dialog.close();
+    };
+    dialog.addEventListener('click', onDialogClick);
+
+    return () => {
+      dialog.removeEventListener('click', onDialogClick);
+      dialog.close();
+    };
   }, []);
 
   // The intro's Play button is gone once the song starts; its place is taken by the round one.
@@ -300,6 +310,32 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
 
     return () => observer.disconnect();
   }, [isIntro]);
+
+  // The spectrum behind the round button, as GitLab draws it. The canvas only exists once the
+  // song has started, so the visualizer is made the first time it plays.
+  useEffect(() => {
+    const canvas = visualizerRef.current;
+    if (!isPlaying || !canvas || prefersReducedMotion()) return undefined;
+
+    visualizer.current ??= createVisualizer(canvas);
+    const current = visualizer.current;
+    current.resize();
+
+    const observer = new ResizeObserver(() => current.resize());
+    observer.observe(canvas);
+
+    let frame = 0;
+    const draw = () => {
+      if (player.current) current.draw(player.current.readSpectrum());
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [isPlaying]);
 
   useEffect(
     () => () => {
@@ -379,28 +415,6 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
             <LuX size={16} aria-hidden="true" />
           </button>
         </header>
-
-        <div
-          className="contribution-player-enter relative mt-8 flex items-center gap-4"
-          style={enter(ENTER_DELAYS.byline)}
-        >
-          <Image
-            src="/avatar.svg"
-            alt=""
-            width={64}
-            height={64}
-            className="flex-none rounded-full"
-            aria-hidden="true"
-          />
-          <div className="min-w-0">
-            <h2 className={`${space_grotesk.className} mb-1 truncate text-2xl font-bold tracking-tight`}>
-              {siteMetadata.author}
-            </h2>
-            <p className="contribution-player-muted contribution-player-mono text-sm">
-              @{GIT_USERNAME}
-            </p>
-          </div>
-        </div>
 
         <div
           className="contribution-player-enter relative mt-6"
@@ -554,6 +568,11 @@ export default function ContributionPlayer({ source, weeks, onClose }: Props) {
                 className="contribution-player-enter relative flex items-center justify-center"
                 style={{ ...underGraphStyle, ...enter(ENTER_DELAYS.controls) }}
               >
+                <canvas
+                  ref={visualizerRef}
+                  className={`contribution-player-visualizer${isPlaying ? '' : ' invisible'}`}
+                  aria-hidden="true"
+                />
                 <button
                   ref={roundPlayRef}
                   type="button"
